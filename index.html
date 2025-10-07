@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ms" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ulangkaji PI T2 — Al-Ikhlas & Al-Kafirun (Mesra Murid, 1 Fail)</title>
+<style>
+:root{
+--bg:#f6f9ff;--ink:#0b1b2b;--muted:#667085;--card:#fff;--border:#e6eef8;--accent:#3b82f6;--accent2:#22c55e;
+--good:#16a34a;--bad:#dc2626;--warn:#eab308
+}
+*{box-sizing:border-box} body{margin:0;background:
+radial-gradient(circle at 15% -10%,#f0f7ff, #eaf5ff 40%, #e6f9f1 100%);font-family:ui-sans-serif,-apple-system,Segoe UI,Roboto,Helvetica,Arial;color:var(--ink)}
+.container{max-width:1100px;margin:auto;padding:16px}
+h1{margin:8px 0 14px;font-size:clamp(1.2rem,1rem + 1.4vw,1.9rem);letter-spacing:-.01em}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;box-shadow:0 10px 24px rgba(30,64,175,.08);margin-bottom:12px}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+select,input,button,textarea{font:inherit;padding:.55rem .75rem;border:1px solid var(--border);border-radius:.7rem;background:#fff}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)} button.alt{background:var(--accent2);color:#083}
+button.ghost{background:transparent}
+.hint{color:var(--muted);font-size:.9rem}
+.badge{display:inline-block;padding:.25rem .6rem;border:1px solid var(--border);border-radius:.7rem;background:#f8fafc;font-weight:600}
+.tabs{display:flex;gap:.5rem;margin:.2rem 0 .6rem 0}
+.tab{padding:.5rem .9rem;border:1px solid var(--border);border-radius:999px;background:#fff;cursor:pointer}
+.tab.active{background:#e6f0ff;border-color:#cfe0ff}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(12,1fr)}
+.span-6{grid-column:span 6}.span-12{grid-column:1/-1}
+@media (max-width:900px){.span-6{grid-column:1/-1}}
+.section-title{font-weight:800;margin:.2rem 0 .6rem 0}
+.ayat{font-family:'Scheherazade New','Amiri','Noto Naskh Arabic','Noto Naskh Arabic UI',serif;font-size:1.6rem;direction:rtl;text-align:right;line-height:2}
+.box{border:1px dashed var(--border);border-radius:10px;padding:10px;background:#fff}
+.item{padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:#fff;cursor:grab}
+.drop{min-height:44px;background:#f1f6ff;border:2px dashed #c7d2fe;border-radius:10px;padding:6px}
+.result{font-weight:800;margin-left:.5rem}
+.ok{color:var(--good)} .no{color:var(--bad)}
+table{border-collapse:collapse;width:100%}th,td{padding:.5rem;border-bottom:1px solid var(--border);text-align:left}th{background:#f1f5ff}
+table.compact td{padding:.35rem}
+.audioBtn{border-radius:999px;border:1px solid #cfe0ff;background:#eef5ff;padding:.25rem .6rem;cursor:pointer}
+.audioBtn:hover{filter:brightness(0.97)}
+kbd{background:#eef2ff;border:1px solid #c7d2fe;border-radius:6px;padding:2px 6px}
+.score{font-weight:800}
+small.mono{font-family:ui-monospace,Menlo,Consolas,monospace;color:#475569}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Ulangkaji Pendidikan Islam Tahun 2 — <span class="hint">Bidang Al-Quran (Mesra Murid)</span></h1>
+
+<!-- Kawalan atas -->
+<section class="card">
+<div class="row" style="justify-content:space-between">
+<div class="row">
+<div class="tabs" id="tabs">
+<div class="tab active" data-key="ikhlas">Al-Ikhlas</div>
+<div class="tab" data-key="kafirun">Al-Kafirun</div>
+</div>
+<span class="badge">Skor Surah: <span class="score" id="scoreBox">0</span></span>
+</div>
+<div class="row">
+<button id="randomize" class="ghost">Rawak Semula</button>
+<button id="resetScore" class="ghost">Reset Skor Surah</button>
+</div>
+</div>
+<div class="row" style="margin-top:.4rem">
+<strong>Audio Ayat:</strong>
+<button id="testTTS" class="audioBtn">Uji Bacaan (TTS)</button>
+<label class="audioBtn">Muat Naik Audio <input id="audioFiles" type="file" accept="audio/*" multiple style="display:none"></label>
+<span class="hint">Nama fail: <code>ikhlas_1.mp3</code>, <code>kafirun_3.mp3</code> dan seterusnya. Offline disokong bila audio dimuat naik.</span>
+</div>
+</section>
+
+<!-- Aktiviti -->
+<section class="grid">
+<!-- 1 Isi Kalimah -->
+<article class="card span-6">
+<h3 class="section-title">1) Isi Kalimah (Tempat Kosong)</h3>
+<div id="fbVerse" class="ayat box">—</div>
+<div class="row" style="margin-top:.6rem">
+<button id="fbPlay" class="audioBtn">🔊 Bacaan Ayat</button>
+<input id="fbAnswer" placeholder="Isi perkataan yang hilang…" style="min-width:220px">
+<button id="fbCheck" class="primary">Semak</button>
+<span id="fbMsg" class="result"></span>
+</div>
+<div class="hint" id="fbHint"></div>
+</article>
+
+<!-- 2 Susun Ayat -->
+<article class="card span-6">
+<h3 class="section-title">2) Susun Ayat Mengikut Tertib</h3>
+<div class="drop" id="orderDrop" aria-label="Letak susunan di sini"></div>
+<div class="row" id="orderPool" style="margin-top:.5rem"></div>
+<div class="row" style="margin-top:.6rem">
+<button id="orderCheck" class="primary">Semak Susunan</button>
+<span id="orderMsg" class="result"></span>
+</div>
+</article>
+
+<!-- 3 Nombor Ayat -->
+<article class="card span-6">
+<h3 class="section-title">3) Letak Nombor Ayat</h3>
+<table class="compact" id="numTbl">
+<thead><tr><th>Ayat (diacak)</th><th>Nombor?</th></tr></thead>
+<tbody></tbody>
+</table>
+<div class="row" style="margin-top:.6rem">
+<button id="numCheck" class="primary">Semak Nombor</button>
+<span id="numMsg" class="result"></span>
+</div>
+</article>
+
+<!-- 4 Tajwid -->
+<article class="card span-6">
+<h3 class="section-title">4) Tajwid: Nun Syaddah & Mim Syaddah</h3>
+<div id="tjWrap" class="ayat box"></div>
+<div class="hint">Klik pada kalimah yang mempunyai <strong>نّ</strong> (nun syaddah) atau <strong>مّ</strong> (mim syaddah). Jika memang tiada, tekan <kbd>Tiada</kbd>.</div>
+<div class="row" style="margin-top:.6rem">
+<button id="tjNone" class="ghost">Tiada</button>
+<button id="tjCheck" class="primary">Semak</button>
+<span id="tjMsg" class="result"></span>
+</div>
+</article>
+
+<!-- 5 MCQ -->
+<article class="card span-12">
+<h3 class="section-title">5) Pilihan Aneka (MCQ)</h3>
+<div id="mcqWrap"></div>
+<div class="row" style="margin-top:.6rem">
+<button id="mcqCheck" class="primary">Semak Jawapan</button>
+<span id="mcqMsg" class="result"></span>
+</div>
+</article>
+</section>
+</div>
+
+<script>
+/* ===== Data Surah (terbenam) ===== */
+const DATA={
+ikhlas:{name:'Al-Ikhlas', ayat:[
+'قُلْ هُوَ ٱللَّهُ أَحَدٌ',
+'ٱللَّهُ ٱلصَّمَدُ',
+'لَمْ يَلِدْ وَلَمْ يُولَدْ',
+'وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌ'
+]},
+kafirun:{name:'Al-Kafirun', ayat:[
+'قُلْ يَـٰٓأَيُّهَا ٱلْكَـٰفِرُونَ',
+'لَآ أَعْبُدُ مَا تَعْبُدُونَ',
+'وَلَآ أَنتُمْ عَـٰبِدُونَ مَآ أَعْبُدُ',
+'وَلَآ أَنَا۠ عَابِدٌۭ مَّا عَبَدتُّمْ',
+'وَلَآ أَنتُمْ عَـٰبِدُونَ مَآ أَعْبُدُ',
+'لَكُمْ دِينُكُمْ وَلِىَ دِينِ'
+]}
+};
+/* ===== Util ===== */
+const $=id=>document.getElementById(id);
+const choice=a=>a[Math.floor(Math.random()*a.length)];
+const shuffled=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const stripArabic=s=>(s||'').replace(/[^\u0600-\u06FF\u0651\s]/g,'').replace(/\s+/g,' ').trim();
+
+/* ===== Skor (per surah) ===== */
+const SCORE_KEY='pi_t2_tab_score';
+let scores=JSON.parse(localStorage.getItem(SCORE_KEY)||'{}');
+function addScore(key,pts){ scores[key]=(scores[key]||0)+pts; localStorage.setItem(SCORE_KEY,JSON.stringify(scores)); renderScore(); }
+function resetScore(key){ scores[key]=0; localStorage.setItem(SCORE_KEY,JSON.stringify(scores)); renderScore(); }
+function renderScore(){ $('scoreBox').textContent=String(scores[current]||0); }
+
+/* ===== Audio: TTS + Fail Muat Naik ===== */
+let current='ikhlas';
+const audioMap=new Map(); // key: ikhlas_1 => Blob URL
+$('audioFiles').addEventListener('change',e=>{
+[...e.target.files].forEach(f=>{
+const name=f.name.toLowerCase().replace(/\.(mp3|m4a|wav|ogg)$/,'');
+const url=URL.createObjectURL(f);
+audioMap.set(name,url);
+});
+alert('Audio dimuat naik. Jika butang 🔊 belum berbunyi, pastikan nama fail seperti "ikhlas_1.mp3".');
+});
+$('testTTS').onclick=()=>{
+const test='بِسْمِ ٱللَّٰهِ';
+ttsSpeak(test);
+};
+function playAyatAudio(surahKey, idx){
+const key=`${surahKey}_${idx+1}`.toLowerCase();
+const src=audioMap.get(key);
+if(src){ const a=new Audio(src); a.play(); return; }
+// fallback TTS (bergantung pada device/voice)
+ttsSpeak(DATA[surahKey].ayat[idx]);
+}
+function ttsSpeak(text){
+try{
+const u=new SpeechSynthesisUtterance(text);
+u.lang = 'ar-SA'; // cuba Bahasa Arab
+u.rate=0.9; u.pitch=1.0; u.volume=1;
+// pilih suara Arab jika ada
+const voices=speechSynthesis.getVoices();
+const v=voices.find(v=>/ar/i.test(v.lang))||voices[0];
+if(v) u.voice=v;
+speechSynthesis.cancel(); speechSynthesis.speak(u);
+}catch(e){ alert('TTS tidak tersedia pada peranti ini. Sila muat naik audio .mp3 untuk main offline.'); }
+}
+
+/* ===== Tabs ===== */
+[...document.querySelectorAll('.tab')].forEach(t=>{
+t.onclick=()=>{
+document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+t.classList.add('active'); current=t.dataset.key; buildAll(); renderScore();
+}
+});
+
+/* ===== 1) Isi Kalimah ===== */
+let FB={idx:0,missing:''};
+function buildFillBlank(){
+const A=DATA[current].ayat;
+const idx=Math.floor(Math.random()*A.length);
+const words=stripArabic(A[idx]).split(' ').filter(Boolean);
+const miss=choice(words.filter(w=>w.length>1))||words[0];
+FB={idx,missing:miss};
+const placeholder=A[idx].replace(miss,'\u2003\u2003\u2003');
+$('fbVerse').textContent=placeholder;
+$('fbAnswer').value=''; $('fbMsg').textContent=''; $('fbHint').textContent=`Ayat ${idx+1} — ${DATA[current].name}`;
+}
+$('fbCheck').onclick=()=>{
+const ans=$('fbAnswer').value.trim();
+if(!ans){$('fbMsg').textContent='Isi jawapan.'; $('fbMsg').className='result'; return;}
+if(ans===FB.missing){ $('fbMsg').textContent='Betul!'; $('fbMsg').className='result ok'; addScore(current,1); }
+else { $('fbMsg').textContent='Kurang tepat. Jawapan: '+FB.missing; $('fbMsg').className='result no'; }
+};
+$('fbPlay').onclick=()=>playAyatAudio(current, FB.idx);
+
+/* ===== 2) Susun Ayat ===== */
+function buildOrder(){
+const pool=$('orderPool'); const drop=$('orderDrop'); pool.innerHTML=''; drop.innerHTML='';
+const A=DATA[current].ayat;
+const list=shuffled(A.map((t,i)=>({txt:t,idx:i})));
+list.forEach(o=>{
+const el=document.createElement('div'); el.className='item ayat'; el.draggable=true; el.textContent=o.txt; el.dataset.idx=o.idx;
+el.addEventListener('dragstart',e=>e.dataTransfer.setData('text/plain',o.idx));
+pool.appendChild(el);
+});
+['dragover','drop'].forEach(ev=>{
+drop.addEventListener(ev,e=>{e.preventDefault();
+const id=e.dataTransfer.getData('text/plain');
+const src=[...pool.children, ...drop.children].find(x=>x.dataset.idx===id);
+if(src && ev==='drop'){ drop.appendChild(src); }
+});
+pool.addEventListener(ev,e=>{e.preventDefault();
+const id=e.dataTransfer.getData('text/plain');
+const src=[...drop.children].find(x=>x.dataset.idx===id);
+if(src && ev==='drop'){ pool.appendChild(src); }
+});
+});
+$('orderMsg').textContent='';
+}
+$('orderCheck').onclick=()=>{
+const seq=[...$('orderDrop').children].map(x=>+x.dataset.idx);
+const ok = seq.length===DATA[current].ayat.length && seq.every((v,i)=>v===i);
+$('orderMsg').textContent = ok? 'Tertib betul!' : 'Belum tepat. Susun semula.';
+$('orderMsg').className='result '+(ok?'ok':'no');
+if(ok) addScore(current,2);
+};
+
+/* ===== 3) Nombor Ayat ===== */
+function buildNumbering(){
+const body=$('numTbl').querySelector('tbody'); body.innerHTML='';
+const A=DATA[current].ayat.map((t,i)=>({txt:t,idx:i}));
+const mix=shuffled(A);
+mix.forEach(o=>{
+const tr=document.createElement('tr');
+tr.innerHTML=`<td class="ayat">${o.txt}</td><td><select><option value="">— pilih —</option>${A.map((x,i)=>`<option value="${i}">${i+1}</option>`).join('')}</select></td>`;
+tr.dataset.correct=o.idx; body.appendChild(tr);
+});
+$('numMsg').textContent='';
+}
+$('numCheck').onclick=()=>{
+const rows=[...$('numTbl').querySelectorAll('tbody tr')];
+let ok=0; rows.forEach(r=>{const v=r.querySelector('select').value; if(v!=='' && +v===+r.dataset.correct) ok++;});
+const total=DATA[current].ayat.length;
+$('numMsg').textContent=`Betul ${ok}/${total}`; $('numMsg').className='result ' + (ok===total?'ok':'no');
+if(ok===total) addScore(current,2);
+};
+
+/* ===== 4) Tajwid ===== */
+let TJ={selected:new Set(), expect:[]};
+function buildTajwid(){
+TJ.selected=new Set(); TJ.expect=[];
+const wrap=$('tjWrap'); wrap.innerHTML='';
+const A=DATA[current].ayat;
+A.forEach((t,i)=>{
+const line=document.createElement('div'); line.className='ayat';
+stripArabic(t).split(' ').forEach((w,wi)=>{
+if(!w) return;
+const span=document.createElement('span'); span.textContent=w+' '; span.dataset.key=i+'-'+wi; span.style.cursor='pointer';
+span.onclick=()=>{const k=span.dataset.key; if(TJ.selected.has(k)){TJ.selected.delete(k); span.style.background='';} else {TJ.selected.add(k); span.style.background='#fde68a';}};
+line.appendChild(span);
+});
+wrap.appendChild(line);
+});
+// cari nun/mim + syaddah
+A.forEach((t,i)=> stripArabic(t).split(' ').forEach((w,wi)=>{ if(/[\u0646\u0645]\u0651/.test(w)) TJ.expect.push(i+'-'+wi); }));
+$('tjMsg').textContent='';
+}
+$('tjNone').onclick=()=>{ TJ.selected.clear(); $('tjMsg').textContent='Ditanda: Tiada'; $('tjMsg').className='result'; };
+$('tjCheck').onclick=()=>{
+const sel=[...TJ.selected];
+if(TJ.expect.length===0){
+const ok=sel.length===0;
+$('tjMsg').textContent = ok? 'Betul: Tiada Nun/Mim Syaddah.' : 'Sebenarnya tiada Nun/Mim Syaddah.';
+$('tjMsg').className='result '+(ok?'ok':'no'); if(ok) addScore(current,1); return;
+}
+const good = sel.length===TJ.expect.length && sel.every(k=>TJ.expect.includes(k));
+$('tjMsg').textContent = good? 'Tepat!' : `Kurang tepat. Sepatutnya ${TJ.expect.length} kalimah.`;
+$('tjMsg').className='result '+(good?'ok':'no'); if(good) addScore(current,2);
+};
+
+/* ===== 5) MCQ ===== */
+let MCQ={qs:[]};
+function buildMCQ(){
+const name=DATA[current].name, A=DATA[current].ayat;
+const qs=[];
+qs.push({ q:`Berapa bilangan ayat Surah ${name}?`, opts:[A.length-1,A.length,A.length+1,A.length+2].map(String), ans:String(A.length) });
+const pickIdx=Math.floor(Math.random()*A.length);
+const sample=stripArabic(A[pickIdx]).split(' ').filter(w=>w.length>2)[0];
+qs.push({ q:`Ayat manakah mengandungi kalimah “${sample}”?`, opts:shuffled(Array.from({length:A.length},(_,i)=>String(i+1))).slice(0,4), ans:String(pickIdx+1) });
+const start=stripArabic(A[0]).split(' ').slice(0,2).join(' ');
+const correctCont=stripArabic(A[0]).split(' ').slice(2,5).join(' ');
+const wrongs=shuffled([].concat(...Object.values(DATA).map(d=>d.ayat))).filter(t=>t!==A[0]).slice(0,3).map(t=>stripArabic(t).split(' ').slice(0,3).join(' '));
+qs.push({ q:`Lengkapkan ayat pertama: “${start} …”`, opts:shuffled([correctCont,...wrongs]), ans:correctCont });
+MCQ.qs=qs;
+const wrap=$('mcqWrap'); wrap.innerHTML='';
+qs.forEach((o,qi)=>{
+const card=document.createElement('div'); card.className='box'; card.style.marginBottom='8px';
+card.innerHTML=`<div>${qi+1}) ${o.q}</div>`;
+o.opts.forEach(opt=>{
+const lab=document.createElement('label'); lab.style.display='block'; lab.style.marginTop:'6px';
+lab.innerHTML=`<input type="radio" name="q${qi}" value="${opt}"> ${opt}`;
+card.appendChild(lab);
+});
+wrap.appendChild(card);
+});
+$('mcqMsg').textContent='';
+}
+$('mcqCheck').onclick=()=>{
+let ok=0; MCQ.qs.forEach((q,qi)=>{ const sel=document.querySelector(`input[name="q${qi}"]:checked`); if(sel && sel.value===q.ans) ok++; });
+$('mcqMsg').textContent=`Skor: ${ok}/${MCQ.qs.length}`; $('mcqMsg').className='result '+(ok===MCQ.qs.length?'ok':'no');
+if(ok===MCQ.qs.length) addScore(current,3);
+};
+
+/* ===== Build All ===== */
+function buildAll(){ buildFillBlank(); buildOrder(); buildNumbering(); buildTajwid(); buildMCQ(); }
+$('randomize').onclick=buildAll;
+$('resetScore').onclick=()=>{ if(confirm('Reset skor surah ini?')) resetScore(current); };
+
+/* ===== Mula ===== */
+document.addEventListener('DOMContentLoaded',()=>{ buildAll(); renderScore(); });
+</script>
+</body>
+</html>
